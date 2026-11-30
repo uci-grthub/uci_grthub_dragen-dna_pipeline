@@ -221,8 +221,8 @@ normal (non-tumor) tissue was available, so the analysis used Illumina DRAGEN
 in **tumor-only mode**: variants are called from the organoid DNA alone and
 likely inherited variants are removed using population databases.
 
-The main results are in `pi3k_rasmapk_summary.pdf`. This report describes how
-they were produced and lists every software and database version used.
+This report describes how the delivered variant files were produced and lists
+every software and database version used.
 
 ## Sequencing quality
 
@@ -261,7 +261,7 @@ rare inherited variants inflate this number; treat it as approximate.
    pathogenicity score (REVEL) and conservation (phyloP).
 6. **Gene panel.** Variants in {n_genes} genes of the PI3K and RAS/MAPK pathways,
    upstream receptor tyrosine kinases and endometrial cancer subtype genes were
-   reviewed in detail (`pi3k_rasmapk_summary.pdf`).
+   reviewed in detail.
 7. **Genome-wide candidates.** Across all genes, variants that passed all
    filters, change the protein sequence and are rare in the population
    (gnomAD < 0.1%) are listed in the Candidates table of each sample.
@@ -314,7 +314,6 @@ and are available on request.
 |:---|:---|
 | `README.txt` | Guide to all files |
 | `analysis_report.pdf` | This report |
-| `pi3k_rasmapk_summary.pdf` / `.xlsx` | PI3K / RAS-MAPK results per sample |
 | `<sample>/<sample>.variants.xlsx` | Excel workbook: README, Candidates, All variants |
 | `<sample>/<sample>.candidates.csv` | Rare protein-altering variants |
 | `<sample>/<sample>.all_variants.csv` | All delivered variants, one row each |
