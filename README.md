@@ -75,6 +75,13 @@ JSON (gnomAD, ClinVar, dbSNP, REVEL, phyloP) and loaded into:
   curated list: genome-wide rare protein-altering PASS calls (panel genes
   flagged), every non-common panel-gene call with the reason it is not in the
   summary, and a filter-count sheet. Intermediates in `results/somatic/candidates/`
+- tumor_only: `results/to_client/`, the handoff folder: per sample
+  `<sample>/<sample>.annotated.vcf.gz` (candidate calls on chr1-22/X/Y/M, Nirvana
+  CSQ + gnomAD/ClinVar/REVEL/phyloP in INFO) and `.variants.xlsx` /
+  `.all_variants.csv` / `.candidates.csv` tables, plus the panel summary and
+  `README.txt` (from `src/client_README.txt`). Built by `src/client_bundle.py`;
+  `analysis_report.pdf` (steps, per-sample QC, filtering funnel, software /
+  reference / database versions, methods text) by `src/client_analysis_report.py`
 
 The panel is defined by three config keys:
 
@@ -143,3 +150,8 @@ Format the Snakefile with `pixi run snakefmt workflow/Snakefile`.
 Legacy standalone drivers (`src/run-nirvana.sh`,
 `src/WGS_bwa_gatk.sh`, `src/run_chen.sh`) are not used by the workflow.
 See `docs/updating-nirvana-cache.md` for refreshing Nirvana annotation data.
+
+## Data deposition
+
+`submission-kit/` (own repo: https://github.com/whtns/wgs-submission-kit, gitignored here) is a self-contained, portable kit for depositing WGS reads to NCBI SRA
+and germline VCFs to EVA (non-human; built for mouse). See `submission-kit/README.md`.
