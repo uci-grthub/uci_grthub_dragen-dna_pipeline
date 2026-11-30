@@ -65,6 +65,19 @@ PANEL_CLIENT = os.path.join(RESULTS, "client", PANEL + "_summary")
 # tumor_only: genome-wide rare protein-altering candidates (client list)
 CAND_DIR = os.path.join(RESULTS, "candidates")
 CAND_OUT = os.path.join(RESULTS, "client", "somatic_candidates")
+# tumor_only: per-sample handoff folder (annotated VCF + xlsx/csv + summary)
+CLIENT_DIR = os.path.join("results", "to_client")
+CLIENT_FILES = [
+    os.path.join(CLIENT_DIR, f)
+    for f in ("README.txt", PANEL + "_summary.pdf", PANEL + "_summary.xlsx")
+]
+CLIENT_SAMPLE_EXTS = (
+    ".annotated.vcf.gz",
+    ".annotated.vcf.gz.tbi",
+    ".variants.xlsx",
+    ".all_variants.csv",
+    ".candidates.csv",
+)
 PIPELINE_REPORT_MD = os.path.join(RESULTS, "pipeline_report.md")
 PIPELINE_REPORT = os.path.join(RESULTS, "pipeline_report.pdf")
 
@@ -134,6 +147,12 @@ rule all:
         # short client summary (tumor_only panel only)
         [PANEL_CLIENT + ext for ext in (".xlsx", ".md", ".pdf")]
         + [CAND_OUT + ".xlsx", CAND_OUT + ".tsv"]
+        + CLIENT_FILES
+        + expand(
+            os.path.join(CLIENT_DIR, "{sample}", "{sample}{ext}"),
+            sample=SAMPLES,
+            ext=CLIENT_SAMPLE_EXTS,
+        )
         if config["enable_panel"] and MODE == "tumor_only"
         else [],
 
@@ -1027,6 +1046,45 @@ if MODE == "tumor_only":
             python3 {input.script} {params.ctsv} {params.atsv} {params.ntsv} {input.db} \
                 {output.xlsx} {output.tsv} {input.params}
             """
+
+    # Client handoff, one folder per sample: candidate calls (chr1-22/X/Y/M)
+    # as one VCF with the Nirvana CSQ + site annotations (gnomAD, ClinVar,
+    # REVEL, phyloP) in INFO, plus beginner-friendly xlsx / csv tables.
+    rule client_sample:
+        input:
+            csq=os.path.join(CAND_DIR, "{sample}.csq.vcf.gz"),
+            cand=CAND_OUT + ".tsv",
+            script="src/client_bundle.py",
+        output:
+            vcf=os.path.join(CLIENT_DIR, "{sample}", "{sample}.annotated.vcf.gz"),
+            tbi=os.path.join(CLIENT_DIR, "{sample}", "{sample}.annotated.vcf.gz.tbi"),
+            xlsx=os.path.join(CLIENT_DIR, "{sample}", "{sample}.variants.xlsx"),
+            all_csv=os.path.join(CLIENT_DIR, "{sample}", "{sample}.all_variants.csv"),
+            cand_csv=os.path.join(CLIENT_DIR, "{sample}", "{sample}.candidates.csv"),
+        log:
+            os.path.join(LOGDIR, "client_sample", "{sample}.log"),
+        params:
+            # written by candidates_table alongside CAND_OUT.tsv
+            atsv=os.path.join(CAND_DIR, "annotations.tsv"),
+            prefix=lambda wc: os.path.join(CLIENT_DIR, wc.sample, wc.sample),
+        shell:
+            r"""
+            exec 2>{log}
+            python3 {input.script} {wildcards.sample} {input.csq} {params.atsv} \
+                {input.cand} {params.prefix}
+            bgzip -f {params.prefix}.annotated.vcf
+            tabix -f -p vcf {output.vcf}
+            """
+
+    rule client_files:
+        input:
+            readme="src/client_README.txt",
+            pdf=PANEL_CLIENT + ".pdf",
+            xlsx=PANEL_CLIENT + ".xlsx",
+        output:
+            CLIENT_FILES,
+        shell:
+            "cp {input.readme} {output[0]} && cp {input.pdf} {output[1]} && cp {input.xlsx} {output[2]}"
 
 
 # Human-readable PDF report: overview, live summary stats, pipeline steps,
