@@ -71,6 +71,7 @@ CLIENT_FILES = [
     os.path.join(CLIENT_DIR, f)
     for f in ("README.txt", PANEL + "_summary.pdf", PANEL + "_summary.xlsx")
 ]
+CLIENT_REPORT = os.path.join(CLIENT_DIR, "analysis_report.pdf")
 CLIENT_SAMPLE_EXTS = (
     ".annotated.vcf.gz",
     ".annotated.vcf.gz.tbi",
@@ -148,6 +149,7 @@ rule all:
         [PANEL_CLIENT + ext for ext in (".xlsx", ".md", ".pdf")]
         + [CAND_OUT + ".xlsx", CAND_OUT + ".tsv"]
         + CLIENT_FILES
+        + [CLIENT_REPORT]
         + expand(
             os.path.join(CLIENT_DIR, "{sample}", "{sample}{ext}"),
             sample=SAMPLES,
@@ -1075,6 +1077,54 @@ if MODE == "tumor_only":
             bgzip -f {params.prefix}.annotated.vcf
             tabix -f -p vcf {output.vcf}
             """
+
+    # Client-facing analysis report: steps, per-sample QC, filtering funnel,
+    # software / reference / database versions, suggested methods text.
+    rule client_report:
+        input:
+            versions=os.path.join(MODE_ROOT, "versions.yaml"),
+            json=os.path.join(CAND_DIR, "sites.json.gz"),
+            metrics=expand(
+                os.path.join(
+                    SOMATIC_OUTDIR, PANEL_CALIB, "{sample}", "{sample}.{m}.csv"
+                ),
+                sample=SAMPLES,
+                m=(
+                    "mapping_metrics",
+                    "wgs_coverage_metrics",
+                    "ploidy_estimation_metrics",
+                    "cnv_metrics",
+                    "tmb.metrics",
+                ),
+            ),
+            client=expand(
+                os.path.join(CLIENT_DIR, "{sample}", "{sample}{ext}"),
+                sample=SAMPLES,
+                ext=(".all_variants.csv", ".candidates.csv"),
+            ),
+            raw=expand(os.path.join(CAND_DIR, "{sample}.raw.vcf.gz"), sample=SAMPLES),
+            panel=config["panel_csv"],
+            script="src/client_analysis_report.py",
+        output:
+            md=os.path.join(RESULTS, "client", "analysis_report.md"),
+            pdf=CLIENT_REPORT,
+        log:
+            os.path.join(LOGDIR, "client_report.log"),
+        params:
+            samples=list(SAMPLES),
+            calib=PANEL_CALIB,
+            calls_dir=lambda wc: os.path.join(SOMATIC_OUTDIR, PANEL_CALIB, "{sample}"),
+            cand_dir=CAND_DIR,
+            client_dir=CLIENT_DIR,
+            n_panel_genes=lambda wc, input: sum(1 for _ in open(input.panel)) - 1,
+            tag_db_json=os.path.join(
+                os.path.dirname(os.path.dirname(config["dragen_bin"])),
+                "resources",
+                "annotation",
+                "tmb_annotations_GRCh38.json",
+            ),
+        script:
+            "../src/client_analysis_report.py"
 
     rule client_files:
         input:

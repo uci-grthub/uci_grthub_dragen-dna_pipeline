@@ -4,6 +4,8 @@ Whole-genome sequencing of organoids PT2 and PT5: somatic variant results
 Start here
   pi3k_rasmapk_summary.pdf    Short summary: PI3K and RAS/MAPK pathway genes per sample
   pi3k_rasmapk_summary.xlsx   Same results as a spreadsheet
+  analysis_report.pdf         How the analysis was done: steps, sequencing quality,
+                              filtering, software and database versions, methods text
 
 Per sample (PT2/, PT5/)
   <sample>.variants.xlsx      Excel workbook. The README sheet explains the columns.

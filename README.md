@@ -79,7 +79,9 @@ JSON (gnomAD, ClinVar, dbSNP, REVEL, phyloP) and loaded into:
   `<sample>/<sample>.annotated.vcf.gz` (candidate calls on chr1-22/X/Y/M, Nirvana
   CSQ + gnomAD/ClinVar/REVEL/phyloP in INFO) and `.variants.xlsx` /
   `.all_variants.csv` / `.candidates.csv` tables, plus the panel summary and
-  `README.txt` (from `src/client_README.txt`). Built by `src/client_bundle.py`
+  `README.txt` (from `src/client_README.txt`). Built by `src/client_bundle.py`;
+  `analysis_report.pdf` (steps, per-sample QC, filtering funnel, software /
+  reference / database versions, methods text) by `src/client_analysis_report.py`
 
 The panel is defined by three config keys:
 
