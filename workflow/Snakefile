@@ -1103,7 +1103,6 @@ if MODE == "tumor_only":
                 ext=(".all_variants.csv", ".candidates.csv"),
             ),
             raw=expand(os.path.join(CAND_DIR, "{sample}.raw.vcf.gz"), sample=SAMPLES),
-            panel=config["panel_csv"],
             script="src/client_analysis_report.py",
         output:
             md=os.path.join(RESULTS, "client", "analysis_report.md"),
@@ -1116,7 +1115,6 @@ if MODE == "tumor_only":
             calls_dir=lambda wc: os.path.join(SOMATIC_OUTDIR, PANEL_CALIB, "{sample}"),
             cand_dir=CAND_DIR,
             client_dir=CLIENT_DIR,
-            n_panel_genes=lambda wc, input: sum(1 for _ in open(input.panel)) - 1,
             tag_db_json=os.path.join(
                 os.path.dirname(os.path.dirname(config["dragen_bin"])),
                 "resources",

@@ -178,13 +178,11 @@ refs = [
     ["Clinical / cancer databases", f"ClinVar {s_ver('ClinVar')}; COSMIC {s_ver('COSMIC')}"],
     ["Variant identifiers", f"dbSNP {s_ver('dbSNP')}"],
     ["Pathogenicity / conservation", f"REVEL {s_ver('REVEL')}; phyloP {s_ver('phyloP')}"],
-    ["Gene panel coordinates", f"GENCODE `{os.path.basename(cfg['gene_gtf'])}`"],
 ]
 
 cov_txt = ", ".join(f"{s} {float(sp[s]['median_cov']):.0f}x" for s in SAMPLES)
 thr_txt = ", ".join(f"{s} {sp[s]['callability_thresh']}" for s in SAMPLES)
 bin_txt = ", ".join(f"{s} {int(sp[s]['cnv_interval_width']) // 1000} kb" for s in SAMPLES)
-n_genes = sm.params.n_panel_genes
 
 params_tbl = [
     ["Analysis mode", "DRAGEN somatic tumor-only (no matched normal)"],
@@ -215,8 +213,7 @@ header-includes: |
 ## Overview
 
 Whole-genome sequencing (WGS) data from {len(SAMPLES)} endometrial cancer organoid
-samples ({samples_txt}) were analysed to identify DNA variants, with a focus on
-oncogenes and tumor suppressors of the PI3K and RAS/MAPK pathways. No matched
+samples ({samples_txt}) were analysed to identify DNA variants. No matched
 normal (non-tumor) tissue was available, so the analysis used Illumina DRAGEN
 in **tumor-only mode**: variants are called from the organoid DNA alone and
 likely inherited variants are removed using population databases.
@@ -259,10 +256,7 @@ rare inherited variants inflate this number; treat it as approximate.
    Connected Annotations {ica_ver}: affected gene and transcript, effect on the
    protein, population frequency (gnomAD), clinical significance (ClinVar),
    pathogenicity score (REVEL) and conservation (phyloP).
-6. **Gene panel.** Variants in {n_genes} genes of the PI3K and RAS/MAPK pathways,
-   upstream receptor tyrosine kinases and endometrial cancer subtype genes were
-   reviewed in detail.
-7. **Genome-wide candidates.** Across all genes, variants that passed all
+6. **Genome-wide candidates.** Across all genes, variants that passed all
    filters, change the protein sequence and are rare in the population
    (gnomAD < 0.1%) are listed in the Candidates table of each sample.
 
