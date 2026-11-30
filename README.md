@@ -143,3 +143,8 @@ Format the Snakefile with `pixi run snakefmt workflow/Snakefile`.
 Legacy standalone drivers (`src/run-nirvana.sh`,
 `src/WGS_bwa_gatk.sh`, `src/run_chen.sh`) are not used by the workflow.
 See `docs/updating-nirvana-cache.md` for refreshing Nirvana annotation data.
+
+## Data deposition
+
+`submission-kit/` (own repo: https://github.com/whtns/wgs-submission-kit, gitignored here) is a self-contained, portable kit for depositing WGS reads to NCBI SRA
+and germline VCFs to EVA (non-human; built for mouse). See `submission-kit/README.md`.

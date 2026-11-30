@@ -9,3 +9,6 @@ results/
 # snakemake internal state
 .snakemake/
 __pycache__/
+
+# standalone repo: github.com/whtns/wgs-submission-kit
+submission-kit/
